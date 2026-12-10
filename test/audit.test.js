@@ -77,3 +77,21 @@ test("exit codes follow fail_on", async () => {
   assert.equal(exitCode([goodAudit], [], "fail"), 0);
   assert.equal(exitCode([goodAudit], [], "bogus"), 2);
 });
+
+test("baselineFrom emits a round-trippable baseline", async () => {
+  const audit = await auditDomain("good.example", { dkim_selectors: ["default"], resolve: stub(good) });
+  const baseline = baselineFrom([audit]);
+  assert.equal(baseline["good.example"].grade, "A");
+  assert.deepEqual(baseline["good.example"].dkim, ["default"]);
+  assert.deepEqual(diffBaseline(audit, baseline), []);
+});
+
+test("invalid domain exits 2 before the audit loop", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const run = spawnSync(process.execPath, ["src/index.js"], {
+    cwd: new URL("..", import.meta.url).pathname,
+    env: { ...process.env, INPUT_DOMAINS: "not_a_domain", INPUT_FAIL_ON: "fail", INPUT_DKIM_SELECTORS: "default" },
+    encoding: "utf8",
+  });
+  assert.equal(run.status, 2);
+});

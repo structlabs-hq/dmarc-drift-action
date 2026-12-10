@@ -37,6 +37,7 @@ jobs:
 | `dkim_selectors` | `default,google,selector1,selector2,k1` | Selectors to probe. |
 | `baseline` | empty | Path to a committed JSON baseline. |
 | `fail_on` | `none` | `none`, `warn` or `fail`. |
+| `checker_url` | `https://structlabs-spoof-checker.pages.dev` | Link shown in the job summary. |
 
 ## Output
 
@@ -46,7 +47,7 @@ jobs:
 
 ## Baseline
 
-Run once with `fail_on: none`, then save the printed baseline JSON next to the workflow:
+Run once with `fail_on: none`, copy the **Baseline JSON** block from the job summary, and save it next to the workflow:
 
 ```json
 {
@@ -65,6 +66,10 @@ Run once with `fail_on: none`, then save the printed baseline JSON next to the w
 The action reads public DNS only. It does not send mail, does not need credentials, and gives a
 point-in-time observation, not a security guarantee. Check a domain in the browser with the
 [free public checker](https://structlabs-spoof-checker.pages.dev).
+
+## Versioning
+
+Create the `v1` tag only after the first publish; until then pin the action by commit SHA.
 
 ## License
 

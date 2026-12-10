@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync, appendFileSync, existsSync } from "node:fs";
-import { auditDomain, baselineFrom, diffBaseline, exitCode, parseList } from "./audit.js";
+import { auditDomain, baselineFrom, diffBaseline, exitCode, normalizeDomain, parseList } from "./audit.js";
 
 function input(name, fallback = "") {
   const key = `INPUT_${name.toUpperCase()}`;
@@ -21,6 +21,7 @@ async function main() {
     failOn = input("fail_on", "none").trim().toLowerCase();
     if (domains.length === 0) throw new Error("input 'domains' is empty");
     if (!["none", "warn", "fail"].includes(failOn)) throw new Error(`invalid fail_on: ${failOn}`);
+    for (const domain of domains) normalizeDomain(domain);
   } catch (err) {
     console.error(`::error::${err.message}`);
     process.exit(2);
@@ -91,6 +92,13 @@ async function main() {
     lines.push("### Could not audit");
     for (const f of failures) lines.push(`- ${esc(f.domain)}: ${esc(f.reason)}`);
   }
+  const baselineJson = JSON.stringify(baselineFrom(audits), null, 2);
+  lines.push("### Baseline JSON");
+  lines.push("Save this block as the baseline input for the next run.");
+  lines.push("```json");
+  lines.push(baselineJson);
+  lines.push("```");
+  lines.push("");
   const checker = input("checker_url", "https://structlabs-spoof-checker.pages.dev");
   lines.push("");
   lines.push(`Public checker: ${checker}`);
