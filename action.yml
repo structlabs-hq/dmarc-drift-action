@@ -1,0 +1,31 @@
+name: DMARC Drift Action
+description: Audit SPF, DKIM and DMARC on a schedule or pull request, diff against a committed baseline, and fail on regressions.
+author: StructLabs
+branding:
+  icon: shield
+  color: green
+
+inputs:
+  domains:
+    description: Comma or newline separated apex domains to audit.
+    required: true
+  dkim_selectors:
+    description: Comma separated DKIM selectors to probe.
+    required: false
+    default: default,google,selector1,selector2,k1
+  baseline:
+    description: Optional path to a committed JSON baseline from a previous run.
+    required: false
+    default: ""
+  fail_on:
+    description: "When to fail: none, warn or fail."
+    required: false
+    default: none
+  checker_url:
+    description: Optional public checker link shown in the summary.
+    required: false
+    default: https://structlabs-spoof-checker.pages.dev
+
+runs:
+  using: node20
+  main: src/index.js

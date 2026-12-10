@@ -1,0 +1,12 @@
+{
+  "name": "dmarc-drift-action",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Dependency-free SPF, DKIM and DMARC audit action with baseline drift.",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/"
+  }
+}
